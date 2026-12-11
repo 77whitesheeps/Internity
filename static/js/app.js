@@ -1,5 +1,5 @@
 /**
- * Internity - shared front-end helpers and dashboard UI behavior (Vanilla ES6+).
+ * Internity - shared front-end helpers, global toast, and dashboard shell behavior (Vanilla ES6+).
  *
  * Every fetch() that mutates data MUST send the CSRF token from
  * <meta name="csrf-token" content="..."> rendered in the layout templates.
@@ -41,7 +41,6 @@ export async function apiFetch(url, options = {}) {
 
 /**
  * Escape untrusted text before injecting into the DOM (XSS protection).
- * Prefer element.textContent where possible; use this for template strings.
  */
 export function escapeHtml(value) {
     const div = document.createElement('div');
@@ -49,23 +48,38 @@ export function escapeHtml(value) {
     return div.innerHTML;
 }
 
-// Expose helpers globally for inline/page-specific scripts
+/**
+ * Display a global Bootstrap Toast notification for async operations.
+ */
+export function showAppToast(message, isError = false) {
+    const toastEl = document.getElementById('appToast') || document.getElementById('placementToast');
+    const bodyEl = document.getElementById('appToastBody') || document.getElementById('placementToastBody');
+    if (!toastEl || !bodyEl || !window.bootstrap) {
+        return;
+    }
+
+    toastEl.classList.remove('text-bg-success', 'text-bg-danger');
+    toastEl.classList.add(isError ? 'text-bg-danger' : 'text-bg-success');
+    bodyEl.textContent = message;
+
+    window.bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 3200 }).show();
+}
+
 window.apiFetch = apiFetch;
 window.escapeHtml = escapeHtml;
+window.showAppToast = showAppToast;
 
-/**
- * Initialize dashboard shell interactions (sidebar toggle, dark mode, placeholders).
- */
 function initDashboardShell() {
     const body = document.body;
     const sidebarToggle = document.getElementById('sidebarToggle');
     const themeToggle = document.getElementById('themeToggle');
     const themeIcon = document.getElementById('themeIcon');
+    const backdrop = document.getElementById('sidebarBackdrop');
 
-    // Prevent navigation on unfinished placeholder sidebar links
     document.querySelectorAll('.sidebar-placeholder').forEach((link) => {
         link.addEventListener('click', (event) => {
             event.preventDefault();
+            showAppToast('This module is scheduled for a future phase.');
         });
     });
 
@@ -73,21 +87,18 @@ function initDashboardShell() {
         return;
     }
 
-    // Restore saved sidebar preference
     if (localStorage.getItem('internity-sidebar') === 'collapsed') {
         body.classList.add('sidebar-collapsed');
     }
 
-    // Restore saved theme preference
     if (localStorage.getItem('internity-theme') === 'dark') {
         body.classList.add('dark-mode');
         document.documentElement.setAttribute('data-bs-theme', 'dark');
         themeIcon.className = 'bi bi-sun-fill';
     }
 
-    // Sidebar toggle
     sidebarToggle.addEventListener('click', () => {
-        if (window.innerWidth <= 768) {
+        if (window.innerWidth < 992) {
             body.classList.toggle('mobile-sidebar-open');
             return;
         }
@@ -99,7 +110,10 @@ function initDashboardShell() {
         );
     });
 
-    // Dark mode toggle
+    backdrop?.addEventListener('click', () => {
+        body.classList.remove('mobile-sidebar-open');
+    });
+
     themeToggle.addEventListener('click', () => {
         body.classList.toggle('dark-mode');
         const isDark = body.classList.contains('dark-mode');
@@ -109,10 +123,9 @@ function initDashboardShell() {
         localStorage.setItem('internity-theme', isDark ? 'dark' : 'light');
     });
 
-    // Close mobile sidebar when clicking outside it
     document.addEventListener('click', (event) => {
         if (
-            window.innerWidth <= 768 &&
+            window.innerWidth < 992 &&
             body.classList.contains('mobile-sidebar-open') &&
             !event.target.closest('.dashboard-sidebar') &&
             !event.target.closest('#sidebarToggle')

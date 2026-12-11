@@ -41,6 +41,26 @@ class InternshipPlacement extends Model
         return $this->hasMany(SupervisorAssignment::class, 'placement_id');
     }
 
+    public function attendanceSessions(): HasMany
+    {
+        return $this->hasMany(AttendanceSession::class, 'placement_id');
+    }
+
+    public function dailyLogs(): HasMany
+    {
+        return $this->hasMany(DailyLog::class, 'placement_id');
+    }
+
+    public function weeklyReports(): HasMany
+    {
+        return $this->hasMany(WeeklyReport::class, 'placement_id');
+    }
+
+    public function evaluations(): HasMany
+    {
+        return $this->hasMany(Evaluation::class, 'placement_id');
+    }
+
     /**
      * Cast placement dates and hours to native types.
      */

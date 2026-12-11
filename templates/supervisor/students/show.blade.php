@@ -22,10 +22,14 @@
         ];
     @endphp
 
-    <div class="mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <a href="{{ $backUrl }}" class="btn btn-sm btn-outline-secondary">
             <i class="bi bi-arrow-left me-1"></i>
             Back to {{ $isFaculty ? 'My Students' : 'My Interns' }}
+        </a>
+        <a href="{{ route('reports.student.pdf', $student) }}" class="btn btn-sm btn-internity">
+            <i class="bi bi-file-earmark-pdf-fill me-1"></i>
+            Download OJT Summary PDF
         </a>
     </div>
 

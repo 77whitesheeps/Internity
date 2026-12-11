@@ -30,4 +30,42 @@ class StudentProfile extends Model
     {
         return $this->hasMany(InternshipPlacement::class, 'student_id');
     }
+
+    public function attendanceSessions(): HasMany
+    {
+        return $this->hasMany(AttendanceSession::class, 'student_id');
+    }
+
+    public function dailyLogs(): HasMany
+    {
+        return $this->hasMany(DailyLog::class, 'student_id');
+    }
+
+    public function weeklyReports(): HasMany
+    {
+        return $this->hasMany(WeeklyReport::class, 'student_id');
+    }
+
+    public function milestoneSubmissions(): HasMany
+    {
+        return $this->hasMany(MilestoneSubmission::class, 'student_id');
+    }
+
+    public function evaluations(): HasMany
+    {
+        return $this->hasMany(Evaluation::class, 'student_id');
+    }
+
+    public function activePlacement(): ?InternshipPlacement
+    {
+        return $this->internshipPlacements()
+            ->with(['company', 'supervisorAssignments.supervisor.role'])
+            ->where('status', 'active')
+            ->latest('start_date')
+            ->first()
+            ?? $this->internshipPlacements()
+                ->with(['company', 'supervisorAssignments.supervisor.role'])
+                ->latest('start_date')
+                ->first();
+    }
 }

@@ -19,7 +19,6 @@ class SupervisorStudentManagementTest extends TestCase
     {
         parent::setUp();
 
-        $this->withoutVite();
         $this->seed(RoleSeeder::class);
     }
 

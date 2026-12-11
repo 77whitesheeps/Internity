@@ -26,8 +26,30 @@ class AuthAndDashboardTest extends TestCase
     {
         parent::setUp();
 
-        $this->withoutVite();
         $this->seed(RoleSeeder::class);
+    }
+
+    public function test_static_assets_serve_without_vite_and_block_path_traversal(): void
+    {
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('static/vendor/bootstrap/css/bootstrap.min.css', false)
+            ->assertDontSee('build/assets/', false);
+
+        $this->get('/static/vendor/bootstrap/css/bootstrap.min.css')
+            ->assertOk()
+            ->assertHeader('content-type', 'text/css; charset=UTF-8');
+
+        $this->get('/static/vendor/chartjs/chart.umd.min.js')
+            ->assertOk()
+            ->assertHeader('content-type', 'application/javascript; charset=UTF-8');
+
+        $this->get('/static/js/ojt-interactions.js')
+            ->assertOk()
+            ->assertHeader('content-type', 'application/javascript; charset=UTF-8');
+
+        $this->get('/static/../backend/.env')->assertNotFound();
+        $this->get('/static/../../.gitignore')->assertNotFound();
     }
 
     public function test_user_factory_assigns_valid_role_by_default(): void

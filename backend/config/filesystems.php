@@ -75,6 +75,7 @@ return [
 
     'links' => [
         public_path('storage') => storage_path('app/public'),
+        public_path('static') => dirname(base_path()).DIRECTORY_SEPARATOR.'static',
     ],
 
 ];

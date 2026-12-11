@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\Company;
 use App\Models\InternshipPlacement;
+use App\Models\Milestone;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\View\View;
@@ -23,6 +25,7 @@ class DashboardController extends Controller
             'industryMentors' => (int) ($roleCounts['industry_mentor'] ?? 0),
             'companies' => Company::count(),
             'internships' => InternshipPlacement::where('status', 'active')->count(),
+            'milestones' => Milestone::count(),
         ];
 
         $recentUsers = User::with('role')
@@ -30,9 +33,15 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
+        $recentAuditLogs = AuditLog::with('user')
+            ->latest('created_at')
+            ->take(6)
+            ->get();
+
         return view('dashboards.admin', compact(
             'counts',
-            'recentUsers'
+            'recentUsers',
+            'recentAuditLogs'
         ));
     }
 }
