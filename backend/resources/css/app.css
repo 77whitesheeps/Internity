@@ -1,4 +1,0 @@
-/* Vite CSS entry point: bundles local Bootstrap 5, Bootstrap Icons, and Internity custom CSS */
-@import '../../../static/vendor/bootstrap/css/bootstrap.min.css';
-@import '../../../static/vendor/bootstrap-icons/bootstrap-icons.min.css';
-@import '../../../static/css/app.css';

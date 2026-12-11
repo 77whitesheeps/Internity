@@ -9,6 +9,12 @@
 
     <title>@yield('title', 'Dashboard') | Internity</title>
 
+    <!-- Bootstrap 5.3 CSS (local copy in static/vendor) -->
+    <link rel="stylesheet" href="{{ asset('static/vendor/bootstrap/css/bootstrap.min.css') }}">
+
+    <!-- Bootstrap Icons (local copy in static/vendor) -->
+    <link rel="stylesheet" href="{{ asset('static/vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
+
     <!-- Google Fonts: Inter (falls back to system fonts when offline) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,8 +23,8 @@
         rel="stylesheet"
     >
 
-    <!-- Vite bundle: local Bootstrap 5, Bootstrap Icons, Internity CSS & Vanilla JS -->
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <!-- Custom CSS overriding Bootstrap -->
+    <link rel="stylesheet" href="{{ asset('static/css/app.css') }}">
 </head>
 
 <body class="dashboard-body">
@@ -27,7 +33,11 @@
         $user = auth()->user();
         $roleName = $user?->role?->name;
         $dashboardRoute = $user?->dashboardRoute() ?? 'home';
+        $studentProfile = $roleName === 'student' ? $user->studentProfile : null;
     @endphp
+
+    <!-- Mobile Backdrop -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
     <!-- Sidebar -->
     <aside class="dashboard-sidebar">
@@ -42,7 +52,7 @@
             @switch($roleName)
 
                 {{-- ========================================= --}}
-                {{-- STUDENT NAVIGATION                        --}}
+                {{-- STUDENT TRAINEE NAVIGATION                --}}
                 {{-- ========================================= --}}
                 @case('student')
 
@@ -56,62 +66,45 @@
 
                     <div class="sidebar-section-label">OJT Management</div>
 
-                    <a href="#" class="sidebar-link sidebar-placeholder">
+                    <a href="{{ route('student.profile.show') }}"
+                       class="sidebar-link {{ request()->routeIs('student.profile.*') ? 'active' : '' }}">
                         <i class="bi bi-person-circle"></i>
-                        <span>My Profile</span>
+                        <span>Profile &amp; Placement</span>
                     </a>
 
-                    <a href="#" class="sidebar-link sidebar-placeholder">
-                        <i class="bi bi-building"></i>
-                        <span>Internship Information</span>
-                    </a>
-
-                    <a href="#" class="sidebar-link sidebar-placeholder">
+                    <a href="{{ route('student.attendance.index') }}"
+                       class="sidebar-link {{ request()->routeIs('student.attendance.*') ? 'active' : '' }}">
                         <i class="bi bi-clock-history"></i>
-                        <span>Attendance &amp; Time Tracking</span>
+                        <span>Attendance &amp; Time</span>
                     </a>
 
-                    <a href="#" class="sidebar-link sidebar-placeholder">
+                    <a href="{{ route('student.logs.index') }}"
+                       class="sidebar-link {{ request()->routeIs('student.logs.*') ? 'active' : '' }}">
                         <i class="bi bi-journal-text"></i>
-                        <span>Daily Accomplishment Logs</span>
+                        <span>Daily Logs</span>
                     </a>
 
-                    <a href="#" class="sidebar-link sidebar-placeholder">
+                    <a href="{{ route('student.reports.index') }}"
+                       class="sidebar-link {{ request()->routeIs('student.reports.*') ? 'active' : '' }}">
                         <i class="bi bi-file-earmark-pdf"></i>
                         <span>Weekly Reports</span>
                     </a>
 
-                    <a href="#" class="sidebar-link sidebar-placeholder">
-                        <i class="bi bi-graph-up-arrow"></i>
-                        <span>OJT Progress</span>
-                    </a>
+                    <div class="sidebar-section-label">Milestones &amp; Records</div>
 
-                    <div class="sidebar-section-label">Capstone Management</div>
-
-                    <a href="#" class="sidebar-link sidebar-placeholder">
-                        <i class="bi bi-kanban"></i>
-                        <span>My Capstone Project</span>
-                    </a>
-
-                    <a href="#" class="sidebar-link sidebar-placeholder">
-                        <i class="bi bi-people"></i>
-                        <span>Project Members</span>
-                    </a>
-
-                    <a href="#" class="sidebar-link sidebar-placeholder">
+                    <a href="{{ route('student.milestones.index') }}"
+                       class="sidebar-link {{ request()->routeIs('student.milestones.*') ? 'active' : '' }}">
                         <i class="bi bi-flag"></i>
-                        <span>Project Milestones</span>
+                        <span>Milestones &amp; Grades</span>
                     </a>
 
-                    <a href="#" class="sidebar-link sidebar-placeholder">
-                        <i class="bi bi-cloud-arrow-up"></i>
-                        <span>Deliverables &amp; Submissions</span>
-                    </a>
-
-                    <a href="#" class="sidebar-link sidebar-placeholder">
-                        <i class="bi bi-clipboard-check"></i>
-                        <span>Evaluations &amp; Feedback</span>
-                    </a>
+                    @if ($studentProfile)
+                        <a href="{{ route('reports.student.pdf', $studentProfile) }}"
+                           class="sidebar-link">
+                            <i class="bi bi-download"></i>
+                            <span>Download OJT PDF</span>
+                        </a>
+                    @endif
 
                     @break
 
@@ -130,50 +123,60 @@
 
                     <div class="sidebar-section-label">Student Management</div>
 
-                    <a href="#" class="sidebar-link sidebar-placeholder">
+                    <a href="{{ route('faculty.students.index') }}"
+                       class="sidebar-link {{ request()->routeIs('faculty.students.*') ? 'active' : '' }}">
                         <i class="bi bi-people"></i>
                         <span>My Students</span>
                     </a>
 
-                    <a href="#" class="sidebar-link sidebar-placeholder">
-                        <i class="bi bi-exclamation-triangle"></i>
-                        <span>Student Risk Monitoring</span>
+                    <a href="{{ route('faculty.placements.index') }}"
+                       class="sidebar-link {{ request()->routeIs('faculty.placements.*') ? 'active' : '' }}">
+                        <i class="bi bi-briefcase"></i>
+                        <span>Placements &amp; Assignments</span>
                     </a>
 
-                    <div class="sidebar-section-label">OJT Management</div>
+                    <a href="{{ route('faculty.risk.index') }}"
+                       class="sidebar-link {{ request()->routeIs('faculty.risk.*') ? 'active' : '' }}">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        <span>Risk Monitoring</span>
+                    </a>
 
-                    <a href="#" class="sidebar-link sidebar-placeholder">
+                    <div class="sidebar-section-label">OJT Reviews</div>
+
+                    <a href="{{ route('faculty.attendance.index') }}"
+                       class="sidebar-link {{ request()->routeIs('faculty.attendance.*') ? 'active' : '' }}">
                         <i class="bi bi-clock-history"></i>
                         <span>Attendance Approvals</span>
                     </a>
 
-                    <a href="#" class="sidebar-link sidebar-placeholder">
+                    <a href="{{ route('faculty.logs.index') }}"
+                       class="sidebar-link {{ request()->routeIs('faculty.logs.*') ? 'active' : '' }}">
                         <i class="bi bi-journal-text"></i>
                         <span>Daily Log Reviews</span>
                     </a>
 
-                    <a href="#" class="sidebar-link sidebar-placeholder">
+                    <a href="{{ route('faculty.reports.index') }}"
+                       class="sidebar-link {{ request()->routeIs('faculty.reports.*') ? 'active' : '' }}">
                         <i class="bi bi-file-earmark-pdf"></i>
                         <span>Weekly Report Reviews</span>
                     </a>
 
-                    <div class="sidebar-section-label">Capstone Management</div>
+                    <div class="sidebar-section-label">Assessment &amp; Exports</div>
 
-                    <a href="#" class="sidebar-link sidebar-placeholder">
-                        <i class="bi bi-kanban"></i>
-                        <span>Capstone Projects</span>
+                    <a href="{{ route('faculty.milestones.index') }}"
+                       class="sidebar-link {{ request()->routeIs('faculty.milestones.*') ? 'active' : '' }}">
+                        <i class="bi bi-clipboard-check"></i>
+                        <span>Milestones &amp; Rubric</span>
                     </a>
 
-                    <a href="#" class="sidebar-link sidebar-placeholder">
-                        <i class="bi bi-flag"></i>
-                        <span>Milestones &amp; Evaluations</span>
+                    <a href="{{ route('reports.attendance.csv') }}" class="sidebar-link">
+                        <i class="bi bi-filetype-csv"></i>
+                        <span>Export Attendance CSV</span>
                     </a>
 
-                    <div class="sidebar-section-label">Analytics</div>
-
-                    <a href="#" class="sidebar-link sidebar-placeholder">
-                        <i class="bi bi-bar-chart-line"></i>
-                        <span>Reports &amp; Analytics</span>
+                    <a href="{{ route('reports.risk.csv') }}" class="sidebar-link">
+                        <i class="bi bi-file-earmark-spreadsheet"></i>
+                        <span>Export Risk CSV</span>
                     </a>
 
                     @break
@@ -193,36 +196,41 @@
 
                     <div class="sidebar-section-label">Intern Management</div>
 
-                    <a href="#" class="sidebar-link sidebar-placeholder">
+                    <a href="{{ route('mentor.interns.index') }}"
+                       class="sidebar-link {{ request()->routeIs('mentor.interns.*') ? 'active' : '' }}">
                         <i class="bi bi-people"></i>
                         <span>My Interns</span>
                     </a>
 
-                    <a href="#" class="sidebar-link sidebar-placeholder">
+                    <a href="{{ route('mentor.attendance.index') }}"
+                       class="sidebar-link {{ request()->routeIs('mentor.attendance.*') ? 'active' : '' }}">
                         <i class="bi bi-clock-history"></i>
                         <span>Attendance Approvals</span>
                     </a>
 
-                    <a href="#" class="sidebar-link sidebar-placeholder">
+                    <a href="{{ route('mentor.logs.index') }}"
+                       class="sidebar-link {{ request()->routeIs('mentor.logs.*') ? 'active' : '' }}">
                         <i class="bi bi-journal-text"></i>
                         <span>Daily Log Reviews</span>
                     </a>
 
-                    <a href="#" class="sidebar-link sidebar-placeholder">
+                    <a href="{{ route('mentor.reports.index') }}"
+                       class="sidebar-link {{ request()->routeIs('mentor.reports.*') ? 'active' : '' }}">
                         <i class="bi bi-file-earmark-pdf"></i>
                         <span>Weekly Report Reviews</span>
                     </a>
 
-                    <a href="#" class="sidebar-link sidebar-placeholder">
-                        <i class="bi bi-graph-up-arrow"></i>
-                        <span>Intern Progress</span>
-                    </a>
+                    <div class="sidebar-section-label">Evaluation &amp; Exports</div>
 
-                    <div class="sidebar-section-label">Evaluation</div>
-
-                    <a href="#" class="sidebar-link sidebar-placeholder">
+                    <a href="{{ route('mentor.milestones.index') }}"
+                       class="sidebar-link {{ request()->routeIs('mentor.milestones.*') ? 'active' : '' }}">
                         <i class="bi bi-clipboard-check"></i>
                         <span>Performance Evaluations</span>
+                    </a>
+
+                    <a href="{{ route('reports.attendance.csv') }}" class="sidebar-link">
+                        <i class="bi bi-filetype-csv"></i>
+                        <span>Export Attendance CSV</span>
                     </a>
 
                     @break
@@ -240,74 +248,22 @@
                         <span>Dashboard</span>
                     </a>
 
-                    <div class="sidebar-section-label">User Management</div>
+                    <div class="sidebar-section-label">Security &amp; Reports</div>
 
-                    <a href="#" class="sidebar-link sidebar-placeholder">
-                        <i class="bi bi-people-fill"></i>
-                        <span>Students</span>
-                    </a>
-
-                    <a href="#" class="sidebar-link sidebar-placeholder">
-                        <i class="bi bi-person-workspace"></i>
-                        <span>Faculty Advisors</span>
-                    </a>
-
-                    <a href="#" class="sidebar-link sidebar-placeholder">
-                        <i class="bi bi-person-badge-fill"></i>
-                        <span>Industry Mentors</span>
-                    </a>
-
-                    <a href="#" class="sidebar-link sidebar-placeholder">
+                    <a href="{{ route('admin.audit-logs.index') }}"
+                       class="sidebar-link {{ request()->routeIs('admin.audit-logs.*') ? 'active' : '' }}">
                         <i class="bi bi-shield-lock-fill"></i>
-                        <span>Administrators</span>
+                        <span>Audit Logs</span>
                     </a>
 
-                    <div class="sidebar-section-label">Organization Management</div>
-
-                    <a href="#" class="sidebar-link sidebar-placeholder">
-                        <i class="bi bi-buildings-fill"></i>
-                        <span>Companies</span>
+                    <a href="{{ route('reports.attendance.csv') }}" class="sidebar-link">
+                        <i class="bi bi-filetype-csv"></i>
+                        <span>Export Attendance CSV</span>
                     </a>
 
-                    <a href="#" class="sidebar-link sidebar-placeholder">
-                        <i class="bi bi-diagram-3-fill"></i>
-                        <span>Industry Partnerships</span>
-                    </a>
-
-                    <div class="sidebar-section-label">OJT Management</div>
-
-                    <a href="#" class="sidebar-link sidebar-placeholder">
-                        <i class="bi bi-briefcase-fill"></i>
-                        <span>Internship Placements</span>
-                    </a>
-
-                    <a href="#" class="sidebar-link sidebar-placeholder">
-                        <i class="bi bi-clipboard-data-fill"></i>
-                        <span>OJT Monitoring</span>
-                    </a>
-
-                    <div class="sidebar-section-label">Capstone Management</div>
-
-                    <a href="#" class="sidebar-link sidebar-placeholder">
-                        <i class="bi bi-kanban-fill"></i>
-                        <span>Capstone Projects</span>
-                    </a>
-
-                    <a href="#" class="sidebar-link sidebar-placeholder">
-                        <i class="bi bi-graph-up-arrow"></i>
-                        <span>Project Monitoring</span>
-                    </a>
-
-                    <div class="sidebar-section-label">System Management</div>
-
-                    <a href="#" class="sidebar-link sidebar-placeholder">
-                        <i class="bi bi-person-gear"></i>
-                        <span>Roles &amp; Permissions</span>
-                    </a>
-
-                    <a href="#" class="sidebar-link sidebar-placeholder">
-                        <i class="bi bi-bar-chart-fill"></i>
-                        <span>Reports &amp; Analytics</span>
+                    <a href="{{ route('reports.risk.csv') }}" class="sidebar-link">
+                        <i class="bi bi-file-earmark-spreadsheet"></i>
+                        <span>Export Risk CSV</span>
                     </a>
 
                     @break
@@ -335,7 +291,7 @@
         <!-- Header -->
         <header class="dashboard-header">
 
-            <div class="d-flex align-items-center gap-3">
+            <div class="d-flex align-items-center gap-3 min-w-0">
 
                 <button type="button"
                         class="sidebar-toggle"
@@ -344,7 +300,7 @@
                     <i class="bi bi-list"></i>
                 </button>
 
-                <div>
+                <div class="text-truncate">
                     @hasSection('page-heading')
                         @yield('page-heading')
                     @else
@@ -357,7 +313,7 @@
 
             </div>
 
-            <div class="header-actions">
+            <div class="header-actions flex-shrink-0">
 
                 <!-- Dark mode -->
                 <button type="button"
@@ -372,7 +328,7 @@
                 <div class="dropdown">
 
                     <button type="button"
-                            class="btn d-flex align-items-center gap-2 border-0"
+                            class="btn d-flex align-items-center gap-2 border-0 p-1"
                             data-bs-toggle="dropdown"
                             aria-expanded="false">
 
@@ -400,6 +356,15 @@
                         </li>
 
                         <li><hr class="dropdown-divider"></li>
+
+                        @if ($roleName === 'student')
+                            <li>
+                                <a href="{{ route('student.profile.show') }}" class="dropdown-item rounded">
+                                    <i class="bi bi-person me-2"></i>
+                                    My Profile
+                                </a>
+                            </li>
+                        @endif
 
                         <li>
                             <button type="button"
@@ -461,16 +426,15 @@
                 <div class="modal-body">
                     <p class="mb-1 fw-semibold">Appearance</p>
                     <p class="text-muted small mb-0">
-                        Use the moon or sun button in the header to switch
-                        between light and dark mode.
+                        Use the moon or sun button in the header to toggle between light and dark mode.
                     </p>
 
                     <hr>
 
-                    <p class="mb-1 fw-semibold">Account settings</p>
+                    <p class="mb-1 fw-semibold">Account Info</p>
                     <p class="text-muted small mb-0">
-                        Profile and account preferences will be available here
-                        in a future update.
+                        Signed in as <strong>{{ $user->name }}</strong> ({{ $user->email }}) &middot;
+                        Role: <span class="badge bg-warning text-dark">{{ ucwords(str_replace('_', ' ', $roleName ?? 'unassigned')) }}</span>
                     </p>
                 </div>
 
@@ -478,6 +442,25 @@
 
         </div>
     </div>
+
+    <!-- Global Toast Notification Container -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1090;">
+        <div id="appToast" class="toast align-items-center border-0" role="status" aria-live="polite" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body" id="appToastBody"></div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5.3 Bundle JS & Chart.js (local copies in static/vendor) -->
+    <script src="{{ asset('static/vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ asset('static/vendor/chartjs/chart.umd.min.js') }}"></script>
+
+    <!-- Vanilla ES6+ modules (Fetch API, DOM manipulation, Chart.js integrations) -->
+    <script type="module" src="{{ asset('static/js/app.js') }}"></script>
+    <script type="module" src="{{ asset('static/js/supervisor-students.js') }}"></script>
+    <script type="module" src="{{ asset('static/js/ojt-interactions.js') }}"></script>
 
     @stack('scripts')
 
